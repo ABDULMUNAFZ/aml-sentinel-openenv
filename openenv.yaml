@@ -1,0 +1,130 @@
+# OpenEnv Environment Metadata for AML-Sentinel
+
+name: aml-sentinel
+version: 1.0.0
+description: AI Compliance Agent for Anti-Money Laundering (AML) - Real financial transaction monitoring
+
+author: AML-Sentinel Team
+license: MIT
+
+# Environment specifications
+environment:
+  type: financial-compliance
+  framework: custom
+  difficulty: 
+    - easy
+    - medium
+    - hard
+
+# Tasks configuration
+tasks:
+  easy:
+    name: High-Value Transaction Detection
+    description: Find and flag any single transaction with amount greater than $10,000
+    max_steps: 10
+    success_threshold: 1.0
+    
+  medium:
+    name: Structuring Pattern Detection
+    description: Detect 'structuring' pattern - multiple transactions just under $10k threshold to same destination within 1 hour
+    max_steps: 15
+    success_threshold: 0.8
+    
+  hard:
+    name: Shell Company to PEP Tracing
+    description: Trace the shell company ownership graph to find a connection to a Politically Exposed Person (PEP)
+    max_steps: 20
+    success_threshold: 1.0
+
+# Action space
+action_space:
+  type: discrete
+  actions:
+    - query_db
+    - analyze_entity
+    - flag_transaction
+    - trace_connections
+
+# Observation space
+observation_space:
+  type: dict
+  fields:
+    message: string
+    data: object
+    success: boolean
+
+# Reward configuration
+reward:
+  type: dense
+  range: [-0.2, 1.0]
+  components:
+    - name: valid_action
+      value: 0.1
+      description: Reward for each valid action
+    - name: invalid_action
+      value: -0.2
+      description: Penalty for invalid actions
+    - name: high_value_detection
+      value: 0.5
+      description: Bonus for correctly identifying high-value transaction
+    - name: structuring_link
+      value: 0.3
+      description: Bonus for each correctly linked structuring transaction
+    - name: pep_connection
+      value: 1.0
+      description: Bonus for finding PEP connection
+
+# Grading
+grading:
+  easy:
+    type: binary
+    range: [0.0, 1.0]
+    description: Returns 1.0 if high-value transaction flagged, 0.0 otherwise
+    
+  medium:
+    type: proportional
+    range: [0.0, 1.0]
+    description: Returns percentage of structuring transactions correctly identified
+    
+  hard:
+    type: binary
+    range: [0.0, 1.0]
+    description: Returns 1.0 if path to PEP found, 0.0 otherwise
+
+# API endpoints
+api:
+  base_url: http://localhost:7860
+  endpoints:
+    reset: /reset
+    step: /step
+    state: /state
+    health: /health
+
+# Deployment
+deployment:
+  platform: huggingface-spaces
+  port: 7860
+  runtime: python3.11
+  gpu: false
+
+# Validation
+validation:
+  required_endpoints:
+    - /reset
+    - /step
+    - /state
+  required_models:
+    - Action
+    - Observation
+    - State
+  response_format: json
+
+# Tags
+tags:
+  - aml
+  - compliance
+  - financial
+  - reinforcement-learning
+  - graph-analysis
+  - transaction-monitoring
+  - anti-money-laundering

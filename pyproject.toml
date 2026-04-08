@@ -1,0 +1,27 @@
+[project]
+name = "aml-sentinel"
+version = "1.0.0"
+description = "OpenEnv environment for AML compliance"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+    { name = "Abdul Munaf Z", email = "z.abdulmunaf@gmail.com" }
+]
+
+dependencies = [
+    "fastapi>=0.100.0",
+    "uvicorn>=0.23.0",
+    "pydantic>=2.0.0",
+    "openai>=1.0.0",
+    "python-multipart",
+    "httpx",
+    "openenv-core>=0.2.0",
+]
+
+[project.scripts]
+aml-sentinel-server = "server.app:main"
+
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
