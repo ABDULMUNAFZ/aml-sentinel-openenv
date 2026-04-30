@@ -6,8 +6,11 @@ from typing import Dict, Any
 import sys
 import os
 
-# Add parent directory to path
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# Add server and parent directories to path
+current_dir = os.path.dirname(os.path.abspath(__file__))
+parent_dir = os.path.dirname(current_dir)
+sys.path.insert(0, current_dir)
+sys.path.insert(0, parent_dir)
 
 from environment import AMLSentinelEnv
 from models import Action, Observation, State
@@ -47,10 +50,13 @@ async def root():
 
 
 @app.post("/reset")
-async def reset_environment() -> Observation:
+async def reset_environment(params: Dict[str, Any] = None) -> Observation:
     global env
     env = AMLSentinelEnv()
-    obs = env.reset()
+    task_id = "easy"
+    if params and "task_id" in params:
+        task_id = params["task_id"]
+    obs = env.reset(task_id=task_id)
     return obs
 
 
@@ -74,7 +80,7 @@ async def get_state() -> State:
 def main():
     import uvicorn
     print("=" * 50)
-    print("🚀 AML Sentinel OpenEnv Server")
+    print("AML Sentinel OpenEnv Server")
     print("=" * 50)
     print("Server running on: http://localhost:7860")
     print("Health check: http://localhost:7860/health")
