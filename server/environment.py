@@ -22,10 +22,10 @@ class AMLSentinelEnv:
         self.done = False
         self.reset()
     
-    def reset(self) -> Observation:
+    def reset(self, task_id: str = "easy") -> Observation:
         """Reset environment to initial state"""
         self.step_count = 0
-        self.current_task = "easy"
+        self.current_task = task_id
         self.transactions = self._generate_transactions()
         self.flagged_ids = []
         self.investigation_log = []
@@ -121,6 +121,19 @@ class AMLSentinelEnv:
                 description=f"Structuring transaction {i}"
             ))
         
+        # Periodic/Temporal transactions (harder task)
+        # Deposits of $9,900 every Monday for 4 weeks
+        for week in range(4):
+            day = 15 + (week * 7)
+            txs.append(Transaction(
+                transaction_id=f"tx_periodic_{week}",
+                source_account="ACC_RECURRING_USER",
+                destination_account="ACC_OFFSHORE_001",
+                amount=9900.0,
+                timestamp=f"2024-01-{day}T09:00:00",
+                description=f"Weekly recurring transfer week {week}"
+            ))
+
         # Normal transactions
         txs.append(Transaction(
             transaction_id="tx_normal_001",
@@ -144,5 +157,10 @@ class AMLSentinelEnv:
             # Task complete if all structuring transactions flagged
             struct_txs = [f"tx_struct_{i}" for i in range(5)]
             return all(tx in self.flagged_ids for tx in struct_txs)
+        
+        elif self.current_task == "temporal":
+            # Task complete if all periodic transactions flagged
+            periodic_txs = [f"tx_periodic_{i}" for i in range(4)]
+            return all(tx in self.flagged_ids for tx in periodic_txs)
         
         return False

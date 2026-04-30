@@ -35,6 +35,12 @@ tasks:
     description: Trace the shell company ownership graph to find a connection to a Politically Exposed Person (PEP)
     max_steps: 20
     success_threshold: 1.0
+    
+  temporal:
+    name: Periodic Transaction Detection
+    description: Detect recurring transactions ($9,900) occurring every Monday for 4 consecutive weeks.
+    max_steps: 25
+    success_threshold: 1.0
 
 # Action space
 action_space:
